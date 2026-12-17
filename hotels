@@ -1,0 +1,15 @@
+function hotelCard(h){return `<article class="hotel-card"><a href="hotel-details.html?id=${h.id}"><img src="${h.image}" alt="${h.name}" loading="lazy"></a><div class="card-body"><div class="card-top"><div><h3>${h.name}</h3><div class="card-meta">📍 ${h.city}, ${h.country}</div></div><span class="rating">★ ${h.rating}</span></div><span class="tag">${h.category}</span><div class="card-footer"><div class="price">${money(h.price)} <small>/ night</small></div><a class="btn btn-small" href="hotel-details.html?id=${h.id}">View rooms</a></div></div></article>`}
+function renderHotels(list,target){const el=document.querySelector(target);if(!el)return;el.innerHTML=list.length?list.map(hotelCard).join(""):`<div class="empty">No hotels match your search. Try another city or filter.</div>`}
+document.addEventListener("DOMContentLoaded",()=>{
+ if(document.querySelector("#featured-hotels"))renderHotels(getHotels().slice(0,3),"#featured-hotels");
+ if(document.querySelector("#hotel-list")){
+  const city=document.querySelector("#filter-city"),sort=document.querySelector("#filter-sort"),category=document.querySelector("#filter-category");
+  const apply=()=>{let list=getHotels();if(city.value)list=list.filter(h=>h.city.toLowerCase().includes(city.value.toLowerCase()));if(category.value)list=list.filter(h=>h.category===category.value);if(sort.value==="low")list.sort((a,b)=>a.price-b.price);if(sort.value==="high")list.sort((a,b)=>b.price-a.price);renderHotels(list,"#hotel-list")};
+  [city,sort,category].forEach(x=>x.addEventListener("input",apply));apply();
+ }
+ if(document.querySelector("#hotel-detail")){
+  const h=getHotel(qs("id")||"h1"),el=document.querySelector("#hotel-detail");
+  if(!h){el.innerHTML='<div class="empty">Hotel not found. <a href="hotels.html">Browse hotels</a></div>';return}
+  el.innerHTML=`<div class="detail-layout"><div><img class="gallery-main" src="${h.image}" alt="${h.name}"><div class="section-head" style="margin-top:22px"><div><span class="tag">${h.category}</span><h1>${h.name}</h1><p class="muted">📍 ${h.city}, ${h.country} · ★ ${h.rating}</p></div></div><p>${h.description}</p><h2>Hotel facilities</h2><p>${h.amenities.map(a=>`<span class="tag">${a}</span>`).join(" ")}</p><h2>Available rooms</h2>${h.rooms.map(r=>`<div class="room-row"><img src="${r.image}" alt="${r.name}"><div><h3>${r.name}</h3><p class="muted">Up to ${r.capacity} guests</p><strong>${money(r.price)} / night</strong></div><a class="btn btn-small" href="booking.html?hotel=${h.id}&room=${r.id}">Book room</a></div>`).join("")}</div><aside class="detail-panel"><h2>About this stay</h2><p class="muted">Choose a room to check dates and continue your reservation.</p><div class="price">${money(h.price)} <small>/ night starting</small></div><a class="btn" style="width:100%;margin-top:18px" href="booking.html?hotel=${h.id}&room=${h.rooms[0].id}">Book now</a></aside></div>`;
+ }
+});
