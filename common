@@ -1,0 +1,14 @@
+document.addEventListener("DOMContentLoaded",()=>{
+ const path=location.pathname.split("/").pop();
+ const active=path==="index.html"||path===""?"home":path==="hotels.html"?"hotels":"";
+ mountLayout(active);
+});
+function header(active=""){
+ return `<header class="site-header"><div class="container nav"><a class="brand" href="index.html">Stay<span>Finder</span></a><button class="menu-toggle" aria-label="Open menu">☰</button><nav class="nav-links"><a class="${active==="home"?"active":""}" href="index.html">Home</a><a class="${active==="hotels"?"active":""}" href="hotels.html">Explore hotels</a><a href="dashboard.html">My bookings</a></nav><div class="nav-actions"><a class="btn btn-outline btn-small" href="login.html">Log in</a><a class="btn btn-small" href="register.html">Sign up</a></div></div></header>`;
+}
+function footer(){return `<footer class="footer"><div class="container footer-grid"><div><a class="brand" href="index.html">StayFinder</a><p>Discover stays, compare rooms and plan your next trip with confidence.</p></div><div><strong>Explore</strong><p><a href="hotels.html">Browse hotels</a><br><a href="login.html">Customer login</a><br><a href="admin.html">Admin demo</a></p></div></div><div class="container muted">© <span data-year></span> StayFinder. Demo project.</div></footer>`}
+function mountLayout(active=""){document.body.insertAdjacentHTML("afterbegin",header(active));document.body.insertAdjacentHTML("beforeend",footer());const y=document.querySelectorAll("[data-year]");y.forEach(el=>el.textContent=new Date().getFullYear());const t=document.querySelector(".menu-toggle");if(t)t.onclick=()=>document.querySelector(".nav-links").classList.toggle("open")}
+function qs(name){return new URLSearchParams(location.search).get(name)}
+function currentUser(){return JSON.parse(localStorage.getItem("sf_user")||"null")}
+function requireUser(){const u=currentUser();if(!u){location.href="login.html?next="+encodeURIComponent(location.pathname+location.search);return null}return u}
+function notice(message,error=false){return `<div class="notice ${error?"error":""}">${message}</div>`}
