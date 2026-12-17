@@ -1,0 +1,7 @@
+document.addEventListener("DOMContentLoaded",()=>{
+ const reg=document.querySelector("#register-form");
+ if(reg)reg.addEventListener("submit",e=>{e.preventDefault();const name=document.querySelector("#reg-name").value.trim(),email=document.querySelector("#reg-email").value.trim().toLowerCase(),password=document.querySelector("#reg-password").value;if(password.length<6){alert("Use at least 6 characters for this demo password.");return}const users=JSON.parse(localStorage.getItem("sf_users")||"[]");if(users.some(u=>u.email===email)){alert("An account with this email already exists.");return}users.push({name,email,password});localStorage.setItem("sf_users",JSON.stringify(users));localStorage.setItem("sf_user",JSON.stringify({name,email}));location.href="dashboard.html"});
+ const login=document.querySelector("#login-form");
+ if(login)login.addEventListener("submit",e=>{e.preventDefault();const email=document.querySelector("#login-email").value.trim().toLowerCase(),password=document.querySelector("#login-password").value;const users=JSON.parse(localStorage.getItem("sf_users")||"[]"),u=users.find(x=>x.email===email&&x.password===password);if(!u){document.querySelector("#login-message").innerHTML=notice("Email or password is incorrect. Create a demo account first.",true);return}localStorage.setItem("sf_user",JSON.stringify({name:u.name,email:u.email}));const next=qs("next");location.href=next||"dashboard.html"});
+});
+function logout(){localStorage.removeItem("sf_user");location.href="index.html"}
