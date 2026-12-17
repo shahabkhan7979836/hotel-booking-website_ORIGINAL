@@ -1,0 +1,24 @@
+
+stayfinder/
+│
+├── index.html
+├── hotels.html
+├── hotel-details.html
+├── booking.html
+├── login.html
+├── register.html
+├── dashboard.html
+├── admin.html
+│
+├── css/
+│   └── style.css
+│
+├── js/
+│   ├── data.js
+│   ├── common.js
+│   ├── hotels.js
+│   ├── booking.js
+│   ├── auth.js
+│   └── dashboard.js
+│
+└── README.md
