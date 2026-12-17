@@ -1,0 +1,13 @@
+document.addEventListener("DOMContentLoaded",()=>{
+ const box=document.querySelector("#customer-bookings");if(!box)return;
+ const user=requireUser();if(!user)return;
+ document.querySelector("#welcome-name").textContent=user.name;
+ if(qs("booked"))box.insertAdjacentHTML("beforebegin",notice("Your demo booking "+qs("booked")+" was saved in this browser."));
+ function draw(){const items=getBookings().filter(b=>b.userEmail===user.email).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));if(!items.length){box.innerHTML='<div class="empty">You have no bookings yet. <a href="hotels.html">Explore hotels</a>.</div>';return}box.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Booking ID</th><th>Hotel / Room</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody>${items.map(b=>`<tr><td>${b.id}</td><td>${b.hotelName}<br><small>${b.roomName}</small></td><td>${b.checkin}<br>${b.checkout}</td><td>${money(b.total)}</td><td><span class="pill">${b.status}</span></td><td>${b.status==="Confirmed"?`<button class="btn btn-small btn-outline" data-cancel="${b.id}">Cancel</button>`:"—"}</td></tr>`).join("")}</tbody></table></div>`;box.querySelectorAll("[data-cancel]").forEach(btn=>btn.onclick=()=>{if(confirm("Cancel this demo booking?")){const all=getBookings();const b=all.find(x=>x.id===btn.dataset.cancel);if(b)b.status="Cancelled";saveBookings(all);draw()}})}
+ draw();
+});
+document.addEventListener("DOMContentLoaded",()=>{
+ const box=document.querySelector("#admin-bookings");if(!box)return;
+ const items=getBookings();document.querySelector("#stat-bookings").textContent=items.length;document.querySelector("#stat-revenue").textContent=money(items.filter(b=>b.status==="Confirmed").reduce((s,b)=>s+b.total,0));document.querySelector("#stat-hotels").textContent=getHotels().length;
+ box.innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Hotel</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead><tbody>${items.map(b=>`<tr><td>${b.id}</td><td>${b.userName}<br>${b.userEmail}</td><td>${b.hotelName}<br>${b.roomName}</td><td>${b.checkin} – ${b.checkout}</td><td>${money(b.total)}</td><td>${b.status}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No demo bookings have been made yet.</div>';
+});
